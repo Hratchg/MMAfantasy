@@ -39,8 +39,10 @@ def parse_event_detail(html: str, event_url: str) -> EventDetail:
         elif text.startswith("Location:"):
             location = text.replace("Location:", "").strip()
 
-    # Find fight rows
-    fight_rows = soup.select("tr.js-fight-details-click")
+    # Find fight rows: tr.row-clickable (URL in data-href) is the current
+    # markup; tr.js-fight-details-click (data-link) is the pre-redesign markup
+    # the fixtures and older saved pages use.
+    fight_rows = soup.select("tr.js-fight-details-click, tr.row-clickable")
     if not fight_rows:
         msg = "No fight rows found in event detail"
         raise ValueError(msg)
@@ -63,12 +65,12 @@ def _parse_fight_row(row: Tag) -> FightSummary:
     """Parse a single fight row from the event detail table.
 
     Args:
-        row: A <tr> element with class js-fight-details-click.
+        row: A fight <tr> (class js-fight-details-click or row-clickable).
 
     Returns:
         FightSummary with fight data.
     """
-    _fu = row.get("data-link", "")
+    _fu = row.get("data-link") or row.get("data-href") or ""
     fight_url = _fu if isinstance(_fu, str) else ""
 
     tds = row.select("td.b-fight-details__table-col")

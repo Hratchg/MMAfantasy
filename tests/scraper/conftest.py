@@ -28,6 +28,18 @@ def event_detail_html() -> str:
 
 
 @pytest.fixture
+def event_detail_redesign_html() -> str:
+    """Live event detail page in the current markup (row-clickable, relative hrefs)."""
+    return fixture_path("event_detail_redesign.html").read_text(encoding="utf-8")
+
+
+@pytest.fixture
+def fight_detail_redesign_html() -> str:
+    """Live fight detail page in the current markup (relative hrefs, bare referee text)."""
+    return fixture_path("fight_detail_redesign.html").read_text(encoding="utf-8")
+
+
+@pytest.fixture
 def fight_detail_1round_html() -> str:
     """Load the 1-round KO/TKO fight detail HTML fixture."""
     return fixture_path("fight_detail_1round.html").read_text(encoding="utf-8")

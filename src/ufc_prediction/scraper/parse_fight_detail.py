@@ -248,9 +248,15 @@ def _extract_fight_metadata(
         elif label_text == "Time:":
             time_finished = item.get_text(strip=True).replace("Time:", "").strip()
         elif label_text == "Referee:":
+            # Older pages wrap the name in a <span>; current pages leave it as
+            # bare text after the label.
             span = item.select_one("span")
             if span:
-                referee = span.get_text(strip=True)
+                value = span.get_text(strip=True)
+            else:
+                value = item.get_text(strip=True).replace("Referee:", "", 1).strip()
+            if value:
+                referee = value
 
     # Method detail from second p.b-fight-details__text (Details section)
     detail_paragraphs = soup.select("p.b-fight-details__text")

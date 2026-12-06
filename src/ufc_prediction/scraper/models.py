@@ -8,7 +8,25 @@ in the ingest orchestrator using existing parsers from data/parsers.py.
 
 from __future__ import annotations
 
+from urllib.parse import urljoin, urlparse
+
 from pydantic import BaseModel, field_validator
+
+UFCSTATS_BASE_URL = "http://ufcstats.com/"
+
+
+def absolute_ufcstats_url(url: str) -> str:
+    """Resolve a UFCStats href against ``UFCSTATS_BASE_URL``.
+
+    UFCStats serves relative hrefs (``/event-details/<hex>``) on some pages.
+    Stored ``source_url`` values and the "already in DB" check in
+    ``scrape_latest_events`` use the absolute ``http://ufcstats.com/...`` form,
+    and the browser fetcher cannot navigate to a bare path. Empty strings stay
+    empty so a missing link is still detectable downstream.
+    """
+    if not url or urlparse(url).scheme:
+        return url
+    return urljoin(UFCSTATS_BASE_URL, url)
 
 
 class EventSummary(BaseModel):
@@ -19,6 +37,11 @@ class EventSummary(BaseModel):
     location: str
     url: str
     is_upcoming: bool = False
+
+    @field_validator("url")
+    @classmethod
+    def _absolute_url(cls, v: str) -> str:
+        return absolute_ufcstats_url(v)
 
 
 class FightSummary(BaseModel):
@@ -38,6 +61,11 @@ class FightSummary(BaseModel):
     round_finished: int | None
     time_finished: str | None
 
+    @field_validator("fight_url", "fighter_a_url", "fighter_b_url")
+    @classmethod
+    def _absolute_url(cls, v: str) -> str:
+        return absolute_ufcstats_url(v)
+
 
 class EventDetail(BaseModel):
     """Parsed from event detail page. Complete event with fights."""
@@ -47,6 +75,11 @@ class EventDetail(BaseModel):
     location: str
     url: str
     fights: list[FightSummary]
+
+    @field_validator("url")
+    @classmethod
+    def _absolute_url(cls, v: str) -> str:
+        return absolute_ufcstats_url(v)
 
     @field_validator("fights")
     @classmethod
@@ -109,6 +142,11 @@ class FightDetailPage(BaseModel):
     sig_strikes: tuple[SigStrikesRaw, SigStrikesRaw]
     per_round_totals: list[tuple[RoundStatsRaw, RoundStatsRaw]]
     per_round_sig_strikes: list[tuple[SigStrikesRaw, SigStrikesRaw]]
+
+    @field_validator("fighter_a_url", "fighter_b_url")
+    @classmethod
+    def _absolute_url(cls, v: str) -> str:
+        return absolute_ufcstats_url(v)
 
 
 class FighterProfile(BaseModel):

@@ -6,7 +6,7 @@ import re
 
 import pytest
 
-from ufc_prediction.scraper.models import EventDetail, EventSummary
+from ufc_prediction.scraper.models import EventDetail, EventSummary, absolute_ufcstats_url
 from ufc_prediction.scraper.parse_event_detail import parse_event_detail
 from ufc_prediction.scraper.parse_event_list import parse_event_list
 
@@ -143,3 +143,49 @@ class TestParseEventDetail:
         for fight in event.fights:
             assert fight.round_finished is not None
             assert fight.time_finished is not None
+
+
+class TestParseEventDetailRedesign:
+    """Current UFCStats markup: tr.row-clickable rows, data-href, relative hrefs."""
+
+    def test_parses_all_fights(self, event_detail_redesign_html: str) -> None:
+        event = parse_event_detail(event_detail_redesign_html, "/event-details/cbf69fa846c7e3ee")
+        assert event.name == "UFC Fight Night: Prochazka vs. Stirling"
+        assert event.date_str == "November 21, 2026"
+        assert len(event.fights) == 12
+
+    def test_urls_resolved_to_absolute(self, event_detail_redesign_html: str) -> None:
+        event = parse_event_detail(event_detail_redesign_html, "/event-details/cbf69fa846c7e3ee")
+        assert event.url == "http://ufcstats.com/event-details/cbf69fa846c7e3ee"
+        main = event.fights[0]
+        assert main.fight_url == "http://ufcstats.com/fight-details/7de3df8199eafe71"
+        assert main.fighter_a_url == "http://ufcstats.com/fighter-details/b4b496ec2197ee3e"
+        assert main.fighter_b_url == "http://ufcstats.com/fighter-details/009341ed974bad72"
+
+    def test_main_event_row(self, event_detail_redesign_html: str) -> None:
+        main = parse_event_detail(event_detail_redesign_html, "http://x").fights[0]
+        assert (main.fighter_a_name, main.fighter_b_name) == ("Navajo Stirling", "Jiri Prochazka")
+        assert main.winner == "fighter_a"
+        assert main.weight_class_raw == "Light Heavyweight"
+        assert (main.method, main.method_detail) == ("KO/TKO", "Punch")
+        assert (main.round_finished, main.time_finished) == (2, "4:58")
+
+
+class TestAbsoluteUfcstatsUrl:
+    @pytest.mark.parametrize(
+        ("href", "expected"),
+        [
+            ("/event-details/abc", "http://ufcstats.com/event-details/abc"),
+            ("fighter-details/abc", "http://ufcstats.com/fighter-details/abc"),
+            ("//ufcstats.com/fight-details/abc", "http://ufcstats.com/fight-details/abc"),
+            ("http://ufcstats.com/event-details/abc", "http://ufcstats.com/event-details/abc"),
+            ("https://ufcstats.com/event-details/abc", "https://ufcstats.com/event-details/abc"),
+            ("", ""),
+        ],
+    )
+    def test_resolves_relative_hrefs(self, href: str, expected: str) -> None:
+        assert absolute_ufcstats_url(href) == expected
+
+    def test_event_summary_normalizes_url(self) -> None:
+        summary = EventSummary(name="UFC 1", date_str="", location="", url="/event-details/x")
+        assert summary.url == "http://ufcstats.com/event-details/x"

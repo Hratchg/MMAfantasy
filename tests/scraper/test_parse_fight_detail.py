@@ -229,3 +229,27 @@ class TestParseFightDetailTitleBelt:
         page = parse_fight_detail(fight_detail_1round_html)
         assert "Title" in page.bout_type
         assert page.is_title_fight is False
+
+
+# -- Current UFCStats markup (UFC 334 main event) ----------------------------
+
+
+class TestParseFightDetailRedesign:
+    """Relative fighter hrefs and a referee name without the <span> wrapper."""
+
+    def test_referee_without_span(self, fight_detail_redesign_html: str) -> None:
+        assert parse_fight_detail(fight_detail_redesign_html).referee == "Marc Goddard"
+
+    def test_fighter_urls_resolved_to_absolute(self, fight_detail_redesign_html: str) -> None:
+        page = parse_fight_detail(fight_detail_redesign_html)
+        assert page.fighter_a_url == "http://ufcstats.com/fighter-details/787bb1f087ccff8a"
+        assert page.fighter_b_url.startswith("http://ufcstats.com/fighter-details/")
+
+    def test_stats_match_stored_corpus(self, fight_detail_redesign_html: str) -> None:
+        page = parse_fight_detail(fight_detail_redesign_html)
+        assert (page.fighter_a_name, page.fighter_b_name) == ("Ciryl Gane", "Josh Hokit")
+        assert page.totals[0].sig_str == "237 of 343"
+        assert page.totals[1].td == "3 of 30"
+        assert page.totals[1].ctrl == "4:37"
+        assert len(page.per_round_totals) == 5
+        assert page.is_title_fight is True

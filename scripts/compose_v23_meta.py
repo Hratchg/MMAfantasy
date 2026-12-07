@@ -95,9 +95,11 @@ META_V22_BASELINE_BRIER: dict[str, float] = {
     # leak's removal: the old elo_prob column encoded the label.
     # 2026-11-17: re-anchored after the UFCStats refresh through 2026-11-14
     # (19 events, 245 fights) regenerated elo_snapshots + computed_features.
-    "most_recent_12mo": 0.2057161168021346,
-    "most_recent_24mo": 0.21815522903101608,
-    "random_15pct": 0.22478849712762133,
+    # 2026-12-06: re-anchored after the weekly refresh through 2026-12-05
+    # (2 new events + the UFC 1 backfill, 34 fights).
+    "most_recent_12mo": 0.2096820880314976,
+    "most_recent_24mo": 0.21789141822578828,
+    "random_15pct": 0.21811079053005586,
 }
 
 

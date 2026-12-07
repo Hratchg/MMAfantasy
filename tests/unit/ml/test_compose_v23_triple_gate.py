@@ -98,10 +98,10 @@ def test_meta_v22_baseline_per_slice_present() -> None:
         assert slc in META_V22_BASELINE_BRIER
         assert isinstance(META_V22_BASELINE_BRIER[slc], float)
     # Values reconciled with current META_V22_SPIKE.json::median_per_slice
-    # (2026-11-17 substrate: UFCStats refresh through 2026-11-14).
-    assert abs(META_V22_BASELINE_BRIER["most_recent_12mo"] - 0.2057161168021346) < 1e-9
-    assert abs(META_V22_BASELINE_BRIER["most_recent_24mo"] - 0.21815522903101608) < 1e-9
-    assert abs(META_V22_BASELINE_BRIER["random_15pct"] - 0.22478849712762133) < 1e-9
+    # (2026-12-06 substrate: weekly refresh through 2026-12-05).
+    assert abs(META_V22_BASELINE_BRIER["most_recent_12mo"] - 0.2096820880314976) < 1e-9
+    assert abs(META_V22_BASELINE_BRIER["most_recent_24mo"] - 0.21789141822578828) < 1e-9
+    assert abs(META_V22_BASELINE_BRIER["random_15pct"] - 0.21811079053005586) < 1e-9
 
 
 # ───────────────────────────── Path A (all 3 legs clear) ─────────────────────

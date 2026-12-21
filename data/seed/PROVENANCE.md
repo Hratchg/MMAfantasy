@@ -1,7 +1,7 @@
 # UFC Corpus v3.0 Seed — Provenance
 
 **Artifact:** `data/seed/ufc_corpus_v30.dump`
-**Generated:** 2026-12-06 (incremental refresh via `scripts/refresh_corpus.py`; corpus current to 2026-12-05. Earlier regenerations: see the notes below and `git log`.)
+**Generated:** 2026-12-21 (incremental refresh via `scripts/refresh_corpus.py`; corpus current to 2026-12-12. Earlier regenerations: see the notes below and `git log`.)
 **Phase:** 88 — HANDOFF-V30-02 DB Dump Packaging (regenerated on the promoted substrate)
 
 > **Regeneration note (2026-11-17, data refresh):** the corpus now runs
@@ -99,8 +99,8 @@ with the exact per-table counts below.
 
 | Field | Value |
 |-------|-------|
-| Compressed dump size | 11,863,038 bytes (11.31 MB) |
-| SHA256 | `2731e9b083a6b936f4a318c2538a2059959ec6368e49a971447ed59853c58c0c` |
+| Compressed dump size | 11,871,531 bytes (11.32 MB) |
+| SHA256 | `7c70d2e6b2be53db3bfd65b4640fec86f620a2e813e8216930b170163f0db434` |
 
 ## Hosting route
 
@@ -119,14 +119,14 @@ counts (not `pg_stat_user_tables` planner estimates) and match the goldens in
 ```
        relname        |   count
 ----------------------+------------
- elo_snapshots        |      91764
- round_stats          |      71486
- computed_features    |      29290
- fight_odds           |      26800
- fights               |      17290
- fighters             |       6930
- events               |       1903
- debutant_seed_inputs |       1762
+ elo_snapshots        |      91836
+ round_stats          |      71570
+ computed_features    |      29313
+ fight_odds           |      26826
+ fights               |      17303
+ fighters             |       6933
+ events               |       1904
+ debutant_seed_inputs |       1763
  fighter_aliases      |        399
  venues               |        176
  referees             |         41
